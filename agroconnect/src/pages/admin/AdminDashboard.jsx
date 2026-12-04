@@ -1,0 +1,11 @@
+import { Link } from 'react-router-dom'
+import { Users, ClipboardList, Newspaper, MessageCircle, Clock3 } from 'lucide-react'
+import { useApp } from '../../context/AppContext'
+
+export default function AdminDashboard(){
+ const {users,reports,news,comments,recommendations}=useApp();const farmers=users.filter(u=>u.role==='farmer');const awaiting=reports.filter(r=>r.status==='Needs review')
+ return <><div className="dashboard-heading"><div><span>Professional workspace</span><h1>Platform overview</h1><p>Monitor reports, community activity and published content.</p></div></div>
+ <div className="stat-grid"><div className="stat-card"><span className="stat-icon"><Users/></span><div><strong>{farmers.length}</strong><small>Registered farmers</small></div></div><div className="stat-card"><span className="stat-icon gold"><ClipboardList/></span><div><strong>{reports.length}</strong><small>Submitted reports</small></div></div><div className="stat-card"><span className="stat-icon"><Newspaper/></span><div><strong>{news.filter(a=>a.published).length}</strong><small>Published articles</small></div></div><div className="stat-card"><span className="stat-icon blue"><MessageCircle/></span><div><strong>{comments.reduce((n,c)=>n+1+(c.replies?.length||0),0)}</strong><small>Total comments</small></div></div></div>
+ <div className="admin-stat-banner"><Clock3/><div><strong>{awaiting.length} reports awaiting review</strong><span>Review reports that need the next professional action.</span></div><Link className="btn btn-primary" to="/admin/reports">Open report management</Link></div>
+ <div className="dashboard-columns"><section className="panel"><div className="panel-heading"><h2>Recent activity</h2></div>{reports.slice(-5).reverse().map(r=>{const author=users.find(u=>u.id===r.authorId);return <Link className="activity-row" to={`/admin/reports/${r.id}`} key={r.id}><span className="activity-icon"><ClipboardList/></span><div><strong>{r.title}</strong><small>Submitted by {author?.name} · {r.location}</small></div><b>{r.status}</b></Link>})}</section><aside className="panel recommendations-panel"><div className="panel-heading"><h2>Latest recommendations</h2><Link to="/admin/recommendations">Manage</Link></div>{recommendations.slice(0,4).map(r=><article key={r.id}><span>{r.category}</span><h3>{r.title}</h3><p>{r.description}</p></article>)}</aside></div></>
+}

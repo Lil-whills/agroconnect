@@ -1,0 +1,15 @@
+import { Link } from 'react-router-dom'
+import { Camera, Users, Newspaper, MessageCircle, BadgeCheck, ClipboardList } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext'
+import { useApp } from '../../context/AppContext'
+
+export default function FarmerDashboard(){
+ const {user}=useAuth();const {reports,comments,recommendations}=useApp()
+ const mine=reports.filter(r=>r.authorId===user.id); const receiving=mine.filter(r=>comments.some(c=>c.reportId===r.id)); const expert=mine.filter(r=>comments.some(c=>c.reportId===r.id&&c.expert))
+ const date=new Intl.DateTimeFormat('en-GH',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date())
+ return <><div className="dashboard-heading"><div><span>Farmer dashboard</span><h1>Good morning, {user.name?.split(' ')[0]}</h1><p>{date}</p></div><Link className="btn btn-primary" to="/farmer/reports/new"><Camera size={17}/>Report crop problem</Link></div>
+ <div className="stat-grid"><div className="stat-card"><span className="stat-icon"><ClipboardList/></span><div><strong>{mine.length}</strong><small>Reports submitted</small></div></div><div className="stat-card"><span className="stat-icon gold"><Users/></span><div><strong>{receiving.length}</strong><small>Receiving assistance</small></div></div><div className="stat-card"><span className="stat-icon"><MessageCircle/></span><div><strong>{comments.filter(c=>mine.some(r=>r.id===c.reportId)).length}</strong><small>Community responses</small></div></div><div className="stat-card"><span className="stat-icon blue"><BadgeCheck/></span><div><strong>{expert.length}</strong><small>Expert responses</small></div></div></div>
+ <div className="quick-actions"><Link to="/farmer/reports/new"><Camera/><div><strong>Report a Crop Problem</strong><span>Upload photos and describe symptoms</span></div></Link><Link to="/farmer/community"><Users/><div><strong>Explore Community</strong><span>Share experience with other farmers</span></div></Link><Link to="/farmer/news"><Newspaper/><div><strong>Read Agricultural News</strong><span>Stay informed with expert content</span></div></Link></div>
+ <div className="dashboard-columns"><section className="panel"><div className="panel-heading"><h2>Recent reports</h2><Link to="/farmer/my-reports">View all</Link></div>{mine.length?mine.slice(-3).reverse().map(r=><Link className="recent-report" to={`/farmer/reports/${r.id}`} key={r.id}><img src={r.images?.[0]} alt=""/><div><strong>{r.title}</strong><span>{r.crop} · {r.location}</span></div><div className="status-area"><b>{r.status}</b><small>{comments.filter(c=>c.reportId===r.id).length} comments</small></div></Link>):<div className="empty-compact"><p>No reports submitted yet.</p><Link to="/farmer/reports/new">Create your first report</Link></div>}</section>
+ <aside className="panel recommendations-panel"><div className="panel-heading"><h2>Recommended for you</h2></div>{recommendations.slice(0,4).map(item=><article key={item.id}><span>{item.category}</span><h3>{item.title}</h3><p>{item.description}</p></article>)}</aside></div></>
+}

@@ -1,0 +1,10 @@
+import { useState } from 'react'
+import { useAuth } from '../../context/AuthContext'
+import { useApp } from '../../context/AppContext'
+
+export default function FarmerProfile(){
+ const {user,updateUser}=useAuth();const {updateUserRecord,notify}=useApp();const [editing,setEditing]=useState(false);const [form,setForm]=useState({name:user.name,location:user.location,farmName:user.farmName||'',crops:(user.crops||[]).join(', ')})
+ const set=(k,v)=>setForm(f=>({...f,[k]:v}))
+ const save=e=>{e.preventDefault();const updates={name:form.name,location:form.location,farmName:form.farmName,crops:form.crops.split(',').map(v=>v.trim()).filter(Boolean)};updateUser(updates);updateUserRecord(user.id,updates);notify('Profile updated');setEditing(false)}
+ return <><div className="dashboard-heading"><div><span>Profile</span><h1>Your farmer profile</h1><p>Keep your farm details up to date.</p></div><button className="btn btn-outline" onClick={()=>setEditing(!editing)}>{editing?'Cancel':'Edit profile'}</button></div><div className="profile-grid"><aside className="profile-card"><img src={user.avatar} alt={user.name}/><h2>{user.name}</h2><p>{user.location}</p><span>Registered {user.joined}</span></aside>{editing?<form className="panel profile-form" onSubmit={save}><h2>Edit details</h2><div className="form-grid"><label>Full name<input value={form.name} onChange={e=>set('name',e.target.value)}/></label><label>Location<input value={form.location} onChange={e=>set('location',e.target.value)}/></label><label>Farm name<input value={form.farmName} onChange={e=>set('farmName',e.target.value)}/></label><label>Crops grown<input value={form.crops} onChange={e=>set('crops',e.target.value)}/></label></div><button className="btn btn-primary" type="submit">Save changes</button></form>:<section className="panel profile-details"><h2>Account information</h2><dl><div><dt>Email</dt><dd>{user.email}</dd></div><div><dt>Location</dt><dd>{user.location}</dd></div><div><dt>Farm name</dt><dd>{user.farmName||'Not provided'}</dd></div><div><dt>Crops grown</dt><dd>{(user.crops||[]).join(', ')}</dd></div></dl></section>}</div></>
+}
